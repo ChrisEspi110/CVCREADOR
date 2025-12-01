@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - CVMaster Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <i class="fas fa-file-alt"></i>
+                <span>CVMaster Pro</span>
+            </div>
+            <div class="nav-links">
+                <a href="dashboard.html" class="active">Mis CVs</a>
+                <div class="user-menu">
+                    <div class="user-info" id="userInfo">
+                        <i class="fas fa-user-circle"></i>
+                        <span id="userName">Usuario</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="user-dropdown" id="userDropdown">
+                        <a href="#" id="logoutBtn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            Cerrar Sesión
+                        </a>
+                    </div>
+                </div>
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Content -->
+    <main class="dashboard">
+        <div class="container">
+            <!-- Header -->
+            <div class="dashboard-header">
+                <div>
+                    <h1>Mis Currículums</h1>
+                    <p>Gestiona y edita todos tus CVs en un solo lugar</p>
+                </div>
+                <button class="btn btn-primary btn-large" id="createCVBtn">
+                    <i class="fas fa-plus"></i>
+                    Crear Nuevo CV
+                </button>
+            </div>
+
+            <!-- User Stats -->
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="totalCVs">0</div>
+                        <div class="stat-label">CVs Totales</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="recentCVs">0</div>
+                        <div class="stat-label">Recientes</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CVs Grid -->
+            <div class="cvs-section">
+                <div class="section-header">
+                    <h2>Todos tus CVs</h2>
+                    <div class="view-options">
+                        <button class="view-btn active" data-view="grid" id="gridViewBtn">
+                            <i class="fas fa-th"></i>
+                        </button>
+                        <button class="view-btn" data-view="list" id="listViewBtn">
+                            <i class="fas fa-list"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div class="loading-state" id="loadingState">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Cargando tus CVs...</p>
+                </div>
+
+                <!-- Empty State -->
+                <div class="empty-state" id="emptyState" style="display: none;">
+                    <i class="fas fa-file-alt"></i>
+                    <h3>No tienes CVs aún</h3>
+                    <p>Crea tu primer currículum profesional en minutos</p>
+                    <button class="btn btn-primary" id="createFirstCVBtn">
+                        <i class="fas fa-plus"></i>
+                        Crear Mi Primer CV
+                    </button>
+                </div>
+
+                <!-- CVs Grid -->
+                <div class="cvs-grid" id="cvsGrid">
+                    <!-- CV cards will be inserted here dynamically -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+    
+    <script src="firebase.js"></script>
+    <script src="app.js"></script>
+    <script>
+        // Dashboard functionality
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // Esperar a que Firebase Auth esté completamente inicializado
+                const waitForAuth = () => {
+                    return new Promise((resolve) => {
+                        if (window.authReady) {
+                            resolve();
+                            return;
+                        }
+                        
+                        // Esperar hasta que authReady sea true
+                        const checkAuth = setInterval(() => {
+                            if (window.authReady) {
+                                clearInterval(checkAuth);
+                                resolve();
+                            }
+                        }, 100);
+                        
+                        // Timeout de seguridad (5 segundos)
+                        setTimeout(() => {
+                            clearInterval(checkAuth);
+                            resolve();
+                        }, 5000);
+                    });
+                };
+
+                await waitForAuth();
+
+                // Verificar usuario después de que Auth esté listo
+                const user = window.firebaseFunctions.auth.getCurrentUser();
+                if (!user) {
+                    // Si no hay usuario, redirigir pero solo si no estamos ya redirigiendo
+                    if (!window.isRedirecting) {
+                        window.isRedirecting = true;
+                        window.location.href = 'login.html';
+                    }
+                    return;
+                }
+
+                // Set user info
+                const userNameEl = document.getElementById('userName');
+                if (userNameEl) {
+                    userNameEl.textContent = user.displayName || user.email;
+                }
+
+                // Load CVs
+                await loadCVs();
+
+                // Event listeners
+                const createCVBtn = document.getElementById('createCVBtn');
+                if (createCVBtn) {
+                    createCVBtn.addEventListener('click', () => {
+                        window.location.href = 'editor.html?new=true';
+                    });
+                }
+
+                const createFirstCVBtn = document.getElementById('createFirstCVBtn');
+                if (createFirstCVBtn) {
+                    createFirstCVBtn.addEventListener('click', () => {
+                        window.location.href = 'editor.html?new=true';
+                    });
+                }
+
+                // Logout
+                const logoutBtn = document.getElementById('logoutBtn');
+                if (logoutBtn) {
+                    logoutBtn.addEventListener('click', async () => {
+                        await window.firebaseFunctions.auth.logout();
+                        window.location.href = 'login.html';
+                    });
+                }
+
+                // User menu toggle
+                const userInfo = document.getElementById('userInfo');
+                if (userInfo) {
+                    userInfo.addEventListener('click', () => {
+                        document.getElementById('userDropdown').classList.toggle('show');
+                    });
+                }
+
+                // View toggle
+                const gridViewBtn = document.getElementById('gridViewBtn');
+                if (gridViewBtn) {
+                    gridViewBtn.addEventListener('click', () => {
+                        document.getElementById('cvsGrid').classList.remove('list-view');
+                        gridViewBtn.classList.add('active');
+                        document.getElementById('listViewBtn').classList.remove('active');
+                    });
+                }
+
+                const listViewBtn = document.getElementById('listViewBtn');
+                if (listViewBtn) {
+                    listViewBtn.addEventListener('click', () => {
+                        document.getElementById('cvsGrid').classList.add('list-view');
+                        listViewBtn.classList.add('active');
+                        document.getElementById('gridViewBtn').classList.remove('active');
+                    });
+                }
+            } catch (error) {
+                console.error('Error en dashboard:', error);
+                // Si hay un error, mostrar mensaje pero no redirigir inmediatamente
+                const loadingState = document.getElementById('loadingState');
+                if (loadingState) {
+                    loadingState.innerHTML = `
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>Error al cargar el dashboard. <a href="login.html">Volver a login</a></p>
+                    `;
+                }
+            }
+        });
+
+        async function loadCVs() {
+            const loadingState = document.getElementById('loadingState');
+            const emptyState = document.getElementById('emptyState');
+            const cvsGrid = document.getElementById('cvsGrid');
+
+            try {
+                loadingState.style.display = 'flex';
+                console.log('Cargando CVs del usuario...');
+                const result = await window.firebaseFunctions.firestore.getUserCVs();
+                console.log('Resultado de getUserCVs:', result);
+
+                loadingState.style.display = 'none';
+
+                if (!result.success) {
+                    console.error('Error al cargar CVs:', result.error);
+                    utils.showNotification(`Error al cargar CVs: ${result.error}`, 'error');
+                    emptyState.style.display = 'flex';
+                    cvsGrid.innerHTML = '';
+                    document.getElementById('totalCVs').textContent = '0';
+                    document.getElementById('recentCVs').textContent = '0';
+                    return;
+                }
+
+                if (result.cvs.length === 0) {
+                    console.log('No se encontraron CVs para el usuario');
+                    emptyState.style.display = 'flex';
+                    cvsGrid.innerHTML = '';
+                    document.getElementById('totalCVs').textContent = '0';
+                    document.getElementById('recentCVs').textContent = '0';
+                    return;
+                }
+
+                console.log(`Se encontraron ${result.cvs.length} CVs`);
+                emptyState.style.display = 'none';
+                document.getElementById('totalCVs').textContent = result.cvs.length;
+                
+                // Count recent CVs (last 7 days)
+                const sevenDaysAgo = new Date();
+                sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+                const recentCount = result.cvs.filter(cv => {
+                    const updatedAt = cv.updatedAt?.toDate ? cv.updatedAt.toDate() : new Date(cv.updatedAt);
+                    return updatedAt > sevenDaysAgo;
+                }).length;
+                document.getElementById('recentCVs').textContent = recentCount;
+
+                // Render CVs
+                cvsGrid.innerHTML = result.cvs.map((cv, index) => createCVCard(cv, index)).join('');
+
+                // Add event listeners to CV cards
+                document.querySelectorAll('.cv-card').forEach(card => {
+                    const cvId = card.dataset.cvId;
+                    
+                    card.querySelector('.btn-edit').addEventListener('click', () => {
+                        window.location.href = `editor.html?id=${cvId}`;
+                    });
+
+                    card.querySelector('.btn-duplicate').addEventListener('click', async () => {
+                        await duplicateCV(cvId);
+                    });
+
+                    card.querySelector('.btn-delete').addEventListener('click', async () => {
+                        if (confirm('¿Estás seguro de que quieres eliminar este CV?')) {
+                            await deleteCV(cvId);
+                        }
+                    });
+                });
+
+            } catch (error) {
+                loadingState.style.display = 'none';
+                utils.showNotification('Error al cargar los CVs', 'error');
+                console.error(error);
+            }
+        }
+
+        function createCVCard(cv, index = 0) {
+            const updatedAt = cv.updatedAt?.toDate ? utils.formatDate(cv.updatedAt) : 'N/A';
+            const title = cv.title || 'Mi CV';
+            
+            // Obtener datos del CV
+            const personalInfo = cv.personalInfo || {};
+            const fullName = personalInfo.fullName || 'Nombre Completo';
+            const professionalTitle = personalInfo.professionalTitle || 'Título Profesional';
+            const photo = personalInfo.photo || '';
+            const sections = cv.sections || {};
+            
+            // Contar secciones con contenido
+            const experienceCount = (sections.experience || []).length;
+            const educationCount = (sections.education || []).length;
+            const skillsCount = (sections.skills || []).length;
+            const languagesCount = (sections.languages || []).length;
+            const referencesCount = (sections.references || []).length;
+            
+            // Obtener iniciales del nombre
+            const initials = fullName.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2) || 'CV';
+            
+            // Determinar el template (por defecto template 1)
+            const template = cv.template || '1';
+            
+            // Colores según el template (template 1 tiene sidebar gris oscuro y acento turquesa)
+            const templateColors = {
+                '1': {
+                    sidebar: '#2c3e50',
+                    accent: '#20b2aa',
+                    main: '#ffffff',
+                    text: '#34495e'
+                }
+            };
+            
+            const colors = templateColors[template] || templateColors['1'];
+
+            return `
+                <div class="cv-card" data-cv-id="${cv.id}">
+                    <div class="cv-card-header">
+                        <div class="cv-card-preview" data-template="${template}">
+                            <div class="cv-preview-sidebar" style="background: ${colors.sidebar};">
+                                <div class="cv-preview-photo">
+                                    ${photo ? `<img src="${photo}" alt="${fullName}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />` : ''}
+                                    <div class="cv-preview-initials" style="display: ${photo ? 'none' : 'flex'}; background: ${colors.accent};">
+                                        ${initials}
+                                    </div>
+                                </div>
+                                <div class="cv-preview-sidebar-content">
+                                    <div class="cv-preview-name" style="color: white;">${fullName.length > 20 ? fullName.substring(0, 20) + '...' : fullName}</div>
+                                    <div class="cv-preview-title" style="color: ${colors.accent};">${professionalTitle.length > 25 ? professionalTitle.substring(0, 25) + '...' : professionalTitle}</div>
+                                </div>
+                            </div>
+                            <div class="cv-preview-main" style="background: ${colors.main};">
+                                <div class="cv-preview-stripe" style="background: ${colors.accent};"></div>
+                                <div class="cv-preview-content">
+                                    <div class="cv-preview-section">
+                                        <div class="cv-preview-section-icon" style="color: ${colors.accent};">
+                                            <i class="fas fa-briefcase"></i>
+                                        </div>
+                                        <div class="cv-preview-section-info">
+                                            <div class="cv-preview-section-title">Experiencia</div>
+                                            <div class="cv-preview-section-count">${experienceCount} ${experienceCount === 1 ? 'puesto' : 'puestos'}</div>
+                                        </div>
+                                    </div>
+                                    <div class="cv-preview-section">
+                                        <div class="cv-preview-section-icon" style="color: ${colors.accent};">
+                                            <i class="fas fa-graduation-cap"></i>
+                                        </div>
+                                        <div class="cv-preview-section-info">
+                                            <div class="cv-preview-section-title">Educación</div>
+                                            <div class="cv-preview-section-count">${educationCount} ${educationCount === 1 ? 'título' : 'títulos'}</div>
+                                        </div>
+                                    </div>
+                                    ${skillsCount > 0 ? `
+                                    <div class="cv-preview-section">
+                                        <div class="cv-preview-section-icon" style="color: ${colors.accent};">
+                                            <i class="fas fa-star"></i>
+                                        </div>
+                                        <div class="cv-preview-section-info">
+                                            <div class="cv-preview-section-title">Habilidades</div>
+                                            <div class="cv-preview-section-count">${skillsCount} ${skillsCount === 1 ? 'habilidad' : 'habilidades'}</div>
+                                        </div>
+                                    </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="cv-card-actions">
+                            <button class="btn-icon btn-edit" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-icon btn-duplicate" title="Duplicar">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                            <button class="btn-icon btn-delete" title="Eliminar">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="cv-card-body">
+                        <h3>${title}</h3>
+                        <p class="cv-card-meta">
+                            <i class="fas fa-clock"></i> ${updatedAt}
+                        </p>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function duplicateCV(cvId) {
+            try {
+                utils.showLoading(document.body);
+                const result = await window.firebaseFunctions.firestore.duplicateCV(cvId);
+                utils.hideLoading(document.body);
+
+                if (result.success) {
+                    utils.showNotification('CV duplicado exitosamente', 'success');
+                    await loadCVs();
+                } else {
+                    utils.showNotification(result.error, 'error');
+                }
+            } catch (error) {
+                utils.hideLoading(document.body);
+                utils.showNotification('Error al duplicar el CV', 'error');
+            }
+        }
+
+        async function deleteCV(cvId) {
+            try {
+                utils.showLoading(document.body);
+                const result = await window.firebaseFunctions.firestore.deleteCV(cvId);
+                utils.hideLoading(document.body);
+
+                if (result.success) {
+                    utils.showNotification('CV eliminado exitosamente', 'success');
+                    await loadCVs();
+                } else {
+                    utils.showNotification(result.error, 'error');
+                }
+            } catch (error) {
+                utils.hideLoading(document.body);
+                utils.showNotification('Error al eliminar el CV', 'error');
+            }
+        }
+    </script>
+    <style>
+        .dashboard {
+            padding: var(--spacing-2xl) 0;
+            min-height: calc(100vh - 80px);
+        }
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-2xl);
+        }
+        .dashboard-header h1 {
+            margin-bottom: var(--spacing-xs);
+        }
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-2xl);
+        }
+        .stat-card {
+            background: var(--bg-primary);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-lg);
+        }
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: var(--font-size-xl);
+        }
+        .stat-number {
+            font-size: var(--font-size-2xl);
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .stat-label {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+        }
+        .cvs-section {
+            margin-top: var(--spacing-2xl);
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+        }
+        .view-options {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+        .view-btn {
+            padding: var(--spacing-sm);
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all var(--transition-fast);
+        }
+        .view-btn.active,
+        .view-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        .loading-state,
+        .empty-state {
+            text-align: center;
+            padding: var(--spacing-2xl);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+        .loading-state i {
+            font-size: 3rem;
+            color: var(--primary-color);
+        }
+        .empty-state i {
+            font-size: 4rem;
+            color: var(--text-tertiary);
+            margin-bottom: var(--spacing-md);
+        }
+        .cvs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: var(--spacing-lg);
+        }
+        .cvs-grid.list-view {
+            grid-template-columns: 1fr;
+        }
+        .cv-card {
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            transition: all var(--transition-base);
+        }
+        .cv-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+        .cv-card-header {
+            position: relative;
+            height: 200px;
+        }
+        .cv-card-preview {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        }
+        
+        .cv-preview-sidebar {
+            width: 35%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px 8px;
+            position: relative;
+        }
+        
+        .cv-preview-photo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin-bottom: 8px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .cv-preview-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .cv-preview-initials {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 18px;
+        }
+        
+        .cv-preview-sidebar-content {
+            text-align: center;
+            width: 100%;
+        }
+        
+        .cv-preview-name {
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            line-height: 1.2;
+            word-wrap: break-word;
+        }
+        
+        .cv-preview-title {
+            font-size: 9px;
+            font-weight: 500;
+            line-height: 1.2;
+            word-wrap: break-word;
+        }
+        
+        .cv-preview-main {
+            flex: 1;
+            height: 100%;
+            position: relative;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .cv-preview-stripe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            transform: skewY(-2deg);
+            transform-origin: top left;
+        }
+        
+        .cv-preview-content {
+            margin-top: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        
+        .cv-preview-section {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 0;
+        }
+        
+        .cv-preview-section-icon {
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+        }
+        
+        .cv-preview-section-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        
+        .cv-preview-section-title {
+            font-size: 9px;
+            font-weight: 600;
+            color: #2c3e50;
+            line-height: 1;
+        }
+        
+        .cv-preview-section-count {
+            font-size: 8px;
+            color: #7f8c8d;
+            line-height: 1;
+        }
+        
+        .cv-card:hover .cv-card-preview {
+            transform: scale(1.02);
+        }
+        
+        .cv-card:hover .cv-preview-stripe {
+            height: 5px;
+        }
+        .cv-card-actions {
+            position: absolute;
+            top: var(--spacing-md);
+            right: var(--spacing-md);
+            display: flex;
+            gap: var(--spacing-sm);
+            opacity: 0;
+            transition: opacity var(--transition-fast);
+        }
+        .cv-card:hover .cv-card-actions {
+            opacity: 1;
+        }
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+            transition: all var(--transition-fast);
+        }
+        .btn-icon:hover {
+            background: white;
+            transform: scale(1.1);
+        }
+        .cv-card-body {
+            padding: var(--spacing-lg);
+        }
+        .cv-card-body h3 {
+            margin-bottom: var(--spacing-sm);
+        }
+        .cv-card-meta {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+        .separator {
+            margin: 0 var(--spacing-xs);
+        }
+        .user-menu {
+            position: relative;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            cursor: pointer;
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--radius-md);
+            transition: background var(--transition-fast);
+        }
+        .user-info:hover {
+            background: var(--bg-secondary);
+        }
+        .user-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: var(--spacing-sm);
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            min-width: 200px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all var(--transition-fast);
+        }
+        .user-dropdown.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .user-dropdown a {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-md);
+            color: var(--text-primary);
+            transition: background var(--transition-fast);
+        }
+        .user-dropdown a:hover {
+            background: var(--bg-secondary);
+        }
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            padding: var(--spacing-lg);
+        }
+        .modal-content {
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-xl);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: var(--font-size-xl);
+            cursor: pointer;
+            color: var(--text-secondary);
+            padding: var(--spacing-sm);
+        }
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+        .modal-body {
+            padding: var(--spacing-xl);
+        }
+        .nav-links .active {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+    </style>
+</body>
+</html>
+

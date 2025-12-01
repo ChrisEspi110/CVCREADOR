@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor de CV - CVMaster Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+    <!-- Editor Navbar -->
+    <nav class="editor-navbar">
+        <div class="container">
+            <div class="editor-nav-left">
+                <a href="dashboard.html" class="btn-back">
+                    <i class="fas fa-arrow-left"></i>
+                    Volver
+                </a>
+                <div class="editor-title">
+                    <input type="text" id="cvTitle" placeholder="Nombre del CV" class="title-input">
+                </div>
+            </div>
+            <div class="editor-nav-right">
+                <button class="btn btn-secondary" id="previewBtn">
+                    <i class="fas fa-eye"></i>
+                    Vista Previa
+                </button>
+                <button class="btn btn-secondary" id="saveBtn">
+                    <i class="fas fa-save"></i>
+                    Guardar
+                </button>
+                <button class="btn btn-primary" id="exportPdfBtn">
+                    <i class="fas fa-file-pdf"></i>
+                    Exportar PDF
+                </button>
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Editor Main -->
+    <div class="editor-container">
+        <!-- Sidebar -->
+        <aside class="editor-sidebar">
+            <div class="sidebar-section">
+                <h3><i class="fas fa-user"></i> Información Personal</h3>
+                <button class="btn btn-secondary btn-full" id="editPersonalInfoBtn">
+                    <i class="fas fa-edit"></i>
+                    Editar Información
+                </button>
+            </div>
+
+            <div class="sidebar-section">
+                <h3><i class="fas fa-briefcase"></i> Secciones</h3>
+                <div class="sections-list" id="sectionsList">
+                    <!-- Sections will be added dynamically -->
+                </div>
+                <button class="btn btn-secondary btn-full" id="addSectionBtn">
+                    <i class="fas fa-plus"></i>
+                    Agregar Sección
+                </button>
+            </div>
+
+            <div class="sidebar-section">
+                <h3><i class="fas fa-cog"></i> Acciones Rápidas</h3>
+                <button class="btn btn-secondary btn-full" id="clearAllBtn" style="background: #ef4444; color: white;">
+                    <i class="fas fa-trash-alt"></i>
+                    Limpiar Todo
+                </button>
+                <button class="btn btn-secondary btn-full" id="duplicateCVBtn">
+                    <i class="fas fa-copy"></i>
+                    Duplicar CV
+                </button>
+            </div>
+        </aside>
+
+        <!-- Editor Canvas -->
+        <main class="editor-canvas">
+            <div class="canvas-container">
+                <div id="cvPreview" class="cv-preview-container">
+                    <!-- CV content will be loaded here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Personal Info Modal -->
+    <div class="modal" id="personalInfoModal" style="display: none;">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>Información Personal</h2>
+                <button class="modal-close" id="closePersonalInfoModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="personalInfoForm">
+                    <div class="form-group">
+                        <label class="form-label">Foto de Perfil</label>
+                        <div class="photo-upload">
+                            <img id="profilePhotoPreview" src="" alt="Foto de perfil" style="display: none;">
+                            <input type="file" id="profilePhoto" accept="image/*" style="display: none;">
+                            <div class="photo-upload-options">
+                                <button type="button" class="btn btn-secondary" id="uploadPhotoBtn">
+                                    <i class="fas fa-upload"></i>
+                                    Subir Foto (máx. 1MB)
+                                </button>
+                                <span class="photo-or">o</span>
+                                <button type="button" class="btn btn-secondary" id="useUrlBtn">
+                                    <i class="fas fa-link"></i>
+                                    Usar URL
+                                </button>
+                            </div>
+                            <input type="url" id="photoUrlInput" class="form-input" placeholder="https://ejemplo.com/foto.jpg" style="display: none; margin-top: 10px;">
+                            <small class="photo-help-text" style="display: block; margin-top: 8px; color: var(--text-secondary); font-size: 12px;">
+                                Puedes subir una imagen (máx. 1MB) o usar una URL de imagen externa
+                            </small>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Nombre Completo</label>
+                        <input type="text" id="fullName" class="form-input" placeholder="Angela Andrade">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Título Profesional</label>
+                        <input type="text" id="professionalTitle" class="form-input" placeholder="Camarera">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" id="email" class="form-input" placeholder="angela.andrade@gmail.com">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Teléfono</label>
+                        <input type="tel" id="phone" class="form-input" placeholder="631 123 456780">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Ubicación</label>
+                        <input type="text" id="location" class="form-input" placeholder="Gran Vía 132, 08015, Madrid, España">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Nacionalidad</label>
+                        <input type="text" id="nationality" class="form-input" placeholder="Española">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Edad</label>
+                        <input type="text" id="age" class="form-input" placeholder="28 años">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Nivel de Idioma</label>
+                        <input type="text" id="languageLevel" class="form-input" placeholder="B2">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Resumen Profesional</label>
+                        <textarea id="summary" class="form-input" rows="4" placeholder="Breve descripción sobre ti..."></textarea>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" id="cancelPersonalInfoBtn">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Section Modal -->
+    <div class="modal" id="addSectionModal" style="display: none;">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>Agregar Sección</h2>
+                <button class="modal-close" id="closeAddSectionModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="section-types">
+                    <div class="section-type" data-type="experience">
+                        <i class="fas fa-briefcase"></i>
+                        <h3>Experiencia Laboral</h3>
+                    </div>
+                    <div class="section-type" data-type="education">
+                        <i class="fas fa-graduation-cap"></i>
+                        <h3>Educación</h3>
+                    </div>
+                    <div class="section-type" data-type="skills">
+                        <i class="fas fa-star"></i>
+                        <h3>Habilidad</h3>
+                    </div>
+                    <div class="section-type" data-type="languages">
+                        <i class="fas fa-language"></i>
+                        <h3>Idioma</h3>
+                    </div>
+                    <div class="section-type" data-type="references">
+                        <i class="fas fa-user-friends"></i>
+                        <h3>Referencia</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+    
+    <script src="firebase.js"></script>
+    <script src="app.js"></script>
+    <script src="pdf-export.js"></script>
+    <script src="editor.js"></script>
+</body>
+</html>
+

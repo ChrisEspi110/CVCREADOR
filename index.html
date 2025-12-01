@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CVMaster Pro - Creador de CVs Profesional</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <i class="fas fa-file-alt"></i>
+                <span>CVMaster Pro</span>
+            </div>
+            <div class="nav-links">
+                <a href="#features">Características</a>
+                <a href="login.html" class="btn-login">Iniciar Sesión</a>
+                <a href="register.html" class="btn-primary">Crear Cuenta</a>
+            </div>
+            <button class="theme-toggle" id="themeToggle">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    Crea tu <span class="gradient-text">Currículum Profesional</span><br>
+                    en minutos, sin complicaciones
+                </h1>
+                <p class="hero-subtitle">
+                    La herramienta más completa y gratuita para crear CVs que destacan.
+                    Edita en tiempo real, personaliza completamente y descarga en PDF.
+                </p>
+                <div class="hero-buttons">
+                    <a href="register.html" class="btn-primary btn-large">
+                        <i class="fas fa-rocket"></i>
+                        Comenzar Gratis
+                    </a>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat">
+                        <div class="stat-number">100%</div>
+                        <div class="stat-label">Gratis</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number">PDF</div>
+                        <div class="stat-label">Exportación</div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-image">
+                <div class="cv-preview">
+                    <div class="cv-mockup">
+                        <div class="cv-header-mock"></div>
+                        <div class="cv-content-mock">
+                            <div class="cv-line"></div>
+                            <div class="cv-line short"></div>
+                            <div class="cv-line"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="container">
+            <h2 class="section-title">Características Principales</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-edit"></i>
+                    </div>
+                    <h3>Edición en Tiempo Real</h3>
+                    <p>Edita tu CV directamente haciendo clic en cualquier elemento. Cambios instantáneos sin recargar la página.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-palette"></i>
+                    </div>
+                    <h3>Personalización Completa</h3>
+                    <p>Personaliza tu CV con colores, fuentes y estilos. Crea un diseño único que refleje tu personalidad profesional.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-cloud"></i>
+                    </div>
+                    <h3>Guardado en la Nube</h3>
+                    <p>Tus CVs se guardan automáticamente en Firebase. Accede desde cualquier dispositivo.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-file-pdf"></i>
+                    </div>
+                    <h3>Exportación a PDF</h3>
+                    <p>Descarga tu CV en formato PDF con todos los estilos intactos, listo para enviar.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3>100% Responsive</h3>
+                    <p>Diseño adaptativo que se ve perfecto en cualquier dispositivo: móvil, tablet o desktop.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-moon"></i>
+                    </div>
+                    <h3>Modo Oscuro</h3>
+                    <p>Trabaja con comodidad con nuestro modo oscuro y claro. Cambia cuando quieras.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- CTA Section -->
+    <section class="cta">
+        <div class="container">
+            <div class="cta-content">
+                <h2>¿Listo para crear tu CV profesional?</h2>
+                <p>Únete a miles de usuarios que ya han creado sus currículums con CVMaster Pro</p>
+                <a href="register.html" class="btn-primary btn-large">
+                    <i class="fas fa-user-plus"></i>
+                    Crear Cuenta Gratis
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <i class="fas fa-file-alt"></i>
+                    <span>CVMaster Pro</span>
+                </div>
+                <div class="footer-links">
+                    <a href="#features">Características</a>
+                    <a href="login.html">Iniciar Sesión</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 CVMaster Pro. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="firebase.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
+
+
+
