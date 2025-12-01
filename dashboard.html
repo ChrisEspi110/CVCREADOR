@@ -850,6 +850,327 @@
             color: var(--primary-color);
             font-weight: 600;
         }
+
+        /* ============================================
+           Mobile Dashboard Styles (768px and below)
+           ============================================ */
+        @media (max-width: 768px) {
+            .dashboard {
+                padding: var(--spacing-lg) 0;
+            }
+
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--spacing-lg);
+            }
+
+            .dashboard-header > div:first-child {
+                width: 100%;
+            }
+
+            .dashboard-header h1 {
+                font-size: var(--font-size-2xl);
+                margin-bottom: var(--spacing-sm);
+            }
+
+            .dashboard-header .btn-large {
+                width: 100%;
+            }
+
+            .dashboard-stats {
+                grid-template-columns: 1fr;
+                gap: var(--spacing-md);
+            }
+
+            .stat-card {
+                padding: var(--spacing-md);
+            }
+
+            .stat-icon {
+                width: 50px;
+                height: 50px;
+                font-size: var(--font-size-lg);
+            }
+
+            .stat-number {
+                font-size: var(--font-size-xl);
+            }
+
+            .stat-label {
+                font-size: var(--font-size-xs);
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--spacing-md);
+            }
+
+            .section-header h2 {
+                font-size: var(--font-size-xl);
+            }
+
+            .view-options {
+                width: 100%;
+                justify-content: flex-end;
+            }
+
+            .cvs-grid {
+                grid-template-columns: 1fr;
+                gap: var(--spacing-md);
+            }
+
+            .cv-card-header {
+                height: 150px;
+            }
+
+            .cv-card-preview {
+                border-radius: var(--radius-lg);
+            }
+
+            .cv-preview-sidebar {
+                width: 30%;
+                padding: 10px 6px;
+            }
+
+            .cv-preview-photo {
+                width: 50px;
+                height: 50px;
+                margin-bottom: 6px;
+            }
+
+            .cv-preview-name {
+                font-size: 10px;
+                margin-bottom: 2px;
+            }
+
+            .cv-preview-title {
+                font-size: 8px;
+            }
+
+            .cv-preview-main {
+                padding: 8px;
+            }
+
+            .cv-preview-stripe {
+                height: 3px;
+            }
+
+            .cv-preview-content {
+                gap: 4px;
+            }
+
+            .cv-preview-section {
+                gap: 5px;
+                padding: 3px 0;
+            }
+
+            .cv-preview-section-icon {
+                width: 14px;
+                height: 14px;
+                font-size: 9px;
+            }
+
+            .cv-preview-section-title {
+                font-size: 8px;
+            }
+
+            .cv-preview-section-count {
+                font-size: 7px;
+            }
+
+            .cv-card-actions {
+                opacity: 1;
+                gap: var(--spacing-xs);
+            }
+
+            .btn-icon {
+                width: 32px;
+                height: 32px;
+                font-size: var(--font-size-sm);
+            }
+
+            .cv-card-body {
+                padding: var(--spacing-md);
+            }
+
+            .cv-card-body h3 {
+                font-size: var(--font-size-base);
+                margin-bottom: var(--spacing-xs);
+            }
+
+            .cv-card-meta {
+                font-size: var(--font-size-xs);
+            }
+
+            .loading-state,
+            .empty-state {
+                padding: var(--spacing-lg);
+                gap: var(--spacing-md);
+            }
+
+            .loading-state i {
+                font-size: 2.5rem;
+            }
+
+            .empty-state i {
+                font-size: 3rem;
+            }
+
+            .empty-state h3 {
+                font-size: var(--font-size-lg);
+            }
+
+            .empty-state p {
+                font-size: var(--font-size-sm);
+            }
+
+            .empty-state .btn {
+                width: 100%;
+                padding: var(--spacing-md) var(--spacing-lg);
+            }
+
+            .user-dropdown {
+                min-width: 150px;
+            }
+
+            .user-dropdown a {
+                padding: var(--spacing-sm);
+                font-size: var(--font-size-sm);
+            }
+
+            .modal {
+                padding: var(--spacing-md);
+            }
+
+            .modal-content {
+                max-width: 100%;
+                max-height: 95vh;
+            }
+
+            .modal-header {
+                padding: var(--spacing-lg);
+            }
+
+            .modal-body {
+                padding: var(--spacing-lg);
+            }
+        }
+
+        /* ============================================
+           Extra Small Devices (480px and below)
+           ============================================ */
+        @media (max-width: 480px) {
+            .dashboard-header h1 {
+                font-size: var(--font-size-xl);
+            }
+
+            .dashboard-header p {
+                font-size: var(--font-size-sm);
+            }
+
+            .dashboard-stats {
+                gap: var(--spacing-sm);
+            }
+
+            .stat-card {
+                padding: var(--spacing-sm);
+                gap: var(--spacing-sm);
+            }
+
+            .stat-icon {
+                width: 40px;
+                height: 40px;
+                font-size: var(--font-size-base);
+            }
+
+            .stat-number {
+                font-size: var(--font-size-lg);
+            }
+
+            .stat-label {
+                font-size: 11px;
+            }
+
+            .section-header h2 {
+                font-size: var(--font-size-lg);
+            }
+
+            .cvs-grid {
+                gap: var(--spacing-sm);
+            }
+
+            .cv-card-header {
+                height: 120px;
+            }
+
+            .cv-preview-sidebar {
+                width: 28%;
+                padding: 8px 4px;
+            }
+
+            .cv-preview-photo {
+                width: 40px;
+                height: 40px;
+                margin-bottom: 4px;
+            }
+
+            .cv-preview-name {
+                font-size: 9px;
+            }
+
+            .cv-preview-title {
+                font-size: 7px;
+            }
+
+            .cv-card-body {
+                padding: var(--spacing-sm);
+            }
+
+            .cv-card-body h3 {
+                font-size: var(--font-size-sm);
+            }
+
+            .view-btn {
+                padding: var(--spacing-xs);
+                font-size: var(--font-size-sm);
+            }
+
+            .btn-icon {
+                width: 28px;
+                height: 28px;
+                font-size: 13px;
+            }
+
+            .user-dropdown {
+                min-width: 120px;
+                right: -10px;
+            }
+
+            .loading-state i,
+            .empty-state i {
+                font-size: 2rem;
+            }
+
+            .empty-state h3 {
+                font-size: var(--font-size-base);
+            }
+
+            .modal-header {
+                padding: var(--spacing-md);
+                flex-wrap: wrap;
+                gap: var(--spacing-sm);
+            }
+
+            .modal-body {
+                padding: var(--spacing-md);
+            }
+
+            .container {
+                padding: 0 var(--spacing-md);
+            }
+        }
     </style>
 </body>
 </html>
